@@ -251,6 +251,9 @@ function norm(X){
   return X;
 }
 function init(){const X=norm({queue:[],next:1});supply(X);return X}
+/* A token counts as "seen by doctor" if it is recorded in X.seen, or if it was already generated (t < next)
+   and is no longer waiting - this also covers tokens called before the seen-list existed. */
+function isSeen(X,t){return X.seen.includes(t)||(t>=1&&t<X.next&&!X.queue.includes(t))}
 
 const W={};
 function listen(slot,id,mk,set){
@@ -347,7 +350,7 @@ function call(t){
   if(S.current===t){msg('ടോക്കൺ '+t+' ഇപ്പോൾ അകത്താണ്');return}
   let i=S.queue.indexOf(t);
   if(i<0){
-    if(S.seen.includes(t)){msg('ടോക്കൺ '+t+' നേരത്തെ ഡോക്ടറെ കണ്ടതാണ് (വീണ്ടും കാണാൻ Report Request വേണം)');return}
+    if(isSeen(S,t)){msg('ടോക്കൺ '+t+' നേരത്തെ ഡോക്ടറെ കണ്ടതാണ് (വീണ്ടും കാണാൻ Report Request വേണം)');return}
     if(t<S.next){msg('ടോക്കൺ '+t+' ലിസ്റ്റിൽ ഇല്ല');return}
     snap();
     while(S.next<=t)S.queue.push(S.next++);
@@ -397,7 +400,7 @@ function delReq(id){db.collection('reportRequests').doc(id).delete().catch(fail)
 function acceptReq(id){
   const r=REQ.find(x=>x.id===id);if(!r)return;
   const t=r.token;
-  if(!S.seen.includes(t)){msg('ടോക്കൺ '+t+' ഇതുവരെ ഡോക്ടറെ കണ്ടിട്ടില്ല – അഭ്യർത്ഥന നിരസിച്ചു');delReq(id);return}
+  if(!isSeen(S,t)){msg('ടോക്കൺ '+t+' ഇതുവരെ ഡോക്ടറെ കണ്ടിട്ടില്ല – അഭ്യർത്ഥന നിരസിച്ചു');delReq(id);return}
   if(S.queue.includes(t)||S.current===t){msg('ടോക്കൺ '+t+' ഇതിനകം ക്യൂവിലുണ്ട്');delReq(id);return}
   snap();
   insertReport(S,t);
@@ -407,7 +410,7 @@ function acceptReq(id){
 }
 async function sendReq(){
   const Q=P||init();
-  if(!Q.seen.includes(my)){alert('ഡോക്ടറെ കണ്ടതിന് ശേഷം മാത്രമേ Report Review അഭ്യർത്ഥിക്കാൻ കഴിയൂ');return}
+  if(!isSeen(Q,my)){alert('ഡോക്ടറെ കണ്ടതിന് ശേഷം മാത്രമേ Report Review അഭ്യർത്ഥിക്കാൻ കഴിയൂ');return}
   busy('pRepBtn',true);
   try{await db.collection('reportRequests').doc(pDoc+'_'+my).set({doctorId:pDoc,token:my,at:Date.now()})}
   catch(e){if(e.code!=='permission-denied')fail(e)}
@@ -495,7 +498,7 @@ function render(){
     const rq=$('dReqs');rq.innerHTML='';
     REQ.forEach(r=>{
       const row=document.createElement('div');row.className='req';
-      const lb=document.createElement('div');lb.textContent='ടോക്കൺ '+r.token+(S.seen.includes(r.token)?'':' (ഡോക്ടറെ കണ്ടിട്ടില്ല)');
+      const lb=document.createElement('div');lb.textContent='ടോക്കൺ '+r.token+(isSeen(S,r.token)?'':' (ഡോക്ടറെ കണ്ടിട്ടില്ല)');
       const acc=document.createElement('button');acc.className='btn p';acc.style.padding='8px 14px';acc.textContent='Accept';acc.onclick=()=>acceptReq(r.id);
       const x=document.createElement('button');x.className='btn g';x.style.padding='8px 12px';x.textContent='✕';x.onclick=()=>delReq(r.id);
       const bt=document.createElement('div');bt.className='row';bt.append(acc,x);
@@ -519,7 +522,7 @@ function render(){
     $('pCur').textContent=Q.current??'—';$('pNext').textContent=Q.queue[0]??'—';$('pMy').textContent=my;
     $('pNext').className='t nx'+(Q.reports.includes(Q.queue[0])?' rp':'');
     const m=$('pMsg'),a=$('pAhead');
-    const seenMe=Q.seen.includes(my),isCur=Q.current===my,isRep=Q.reports.includes(my);
+    const seenMe=isSeen(Q,my),isCur=Q.current===my,isRep=Q.reports.includes(my);
     pos=Q.queue.indexOf(my);
     if(pos<0&&!seenMe&&!isCur&&my>=Q.next)pos=Q.queue.length+(my-Q.next);   /* token not yet generated */
     const wasMoved=Q.movedLog.some(e=>e.t===my&&now-e.at<TEN_MIN),wasDropped=Q.dropped.some(e=>e.t===my);
