@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Token</title>
 <style>
-:root{--bg:#0b1020;--card:#161d33;--tx:#e5e7eb;--mut:#94a3b8;--tok:#4f46e5;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--line:#2a3354;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0b1020;--card:#161d33;--tx:#e5e7eb;--mut:#94a3b8;--tok:#4f46e5;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--rep:#a855f7;--line:#2a3354;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--line:#cbd5e1;color-scheme:light}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -18,11 +18,13 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 h3{margin:0 0 8px;font-size:15px;color:var(--mut)}
 .big{font-size:64px;font-weight:900;text-align:center;line-height:1.1}
 .btn{border:0;border-radius:999px;padding:12px 18px;font-weight:800;background:var(--ok);color:#06210f;font-size:15px}
-.btn.alt{background:var(--tok);color:#fff}.btn.w{background:var(--warn);color:#2a1a00}.btn.r{background:var(--bad);color:#fff}.btn.g{background:var(--line);color:var(--tx)}
+.btn.alt{background:var(--tok);color:#fff}.btn.w{background:var(--warn);color:#2a1a00}.btn.r{background:var(--bad);color:#fff}.btn.g{background:var(--line);color:var(--tx)}.btn.p{background:var(--rep);color:#fff}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .toks{display:flex;flex-wrap:wrap;gap:10px}
-.t{width:54px;height:54px;border-radius:50%;background:var(--tok);color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;border:3px solid transparent}
+.t{position:relative;width:54px;height:54px;border-radius:50%;background:var(--tok);color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;border:3px solid transparent}
+.t small{position:absolute;bottom:-4px;right:-4px;background:var(--rep);color:#fff;font-size:10px;line-height:1;border-radius:8px;padding:2px 4px;border:1px solid var(--card)}
+.t.rp{border-color:var(--rep)}
 .t.sel{border-color:#fff;outline:3px solid var(--warn)}
 .t.nx{background:var(--ok);color:#06210f;animation:bl 1s infinite}
 .t.me{background:var(--warn);color:#2a1a00;border-color:#fff}
@@ -33,7 +35,7 @@ label{font-size:13px;color:var(--mut)}
 .st{display:inline-flex;gap:8px;align-items:center;font-weight:800}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--ok)}
 .msg{text-align:center;font-weight:800;padding:10px;border-radius:10px;margin-top:8px}
-.msg.go{background:var(--ok);color:#06210f}.msg.soon{background:var(--warn);color:#2a1a00}.msg.back{background:var(--bad);color:#fff}
+.msg.go{background:var(--ok);color:#06210f}.msg.soon{background:var(--warn);color:#2a1a00}.msg.back{background:var(--bad);color:#fff}.msg.rep{background:var(--rep);color:#fff}
 .small{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
 .err{color:var(--bad);font-weight:700;text-align:center;margin-top:6px;font-size:14px}
 #banner{display:none;background:var(--bad);color:#fff;padding:8px 12px;font-size:13px;text-align:center}
@@ -42,6 +44,8 @@ label{font-size:13px;color:var(--mut)}
 .cur{font-size:110px}
 .nxbig{display:flex;justify-content:center}.nxbig .t{width:76px;height:76px;font-size:30px}
 .mybig{font-size:56px;color:var(--warn)}
+.req{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.req:first-of-type{border-top:0}
 #tv .big{font-size:min(38vw,220px)}
 .hide{display:none!important}
 #posterWrap{position:fixed;inset:0;background:#fff;color:#111;z-index:50;display:none;overflow:auto;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px}
@@ -111,11 +115,17 @@ label{font-size:13px;color:var(--mut)}
     <div class="card">
       <div class="row"><button class="btn alt" onclick="nextTok()">NEXT ▶</button><button class="btn g" onclick="undo()">↩ Undo</button></div>
       <div class="row" style="margin-top:10px"><input class="n" id="num" type="number" inputmode="numeric" placeholder="Token no."><button class="btn" onclick="callNum()">Call</button></div>
-      <div class="small" id="dMsg">NEXT = വരിയിലെ ആദ്യ ടോക്കൺ · വേറെ ആളാണെങ്കിൽ ടോക്കൺ ടാപ്പ് ചെയ്ത് Call</div>
+      <div class="small" id="dMsg">ടോക്കൺ ടച്ച് ചെയ്ത് NEXT അമർത്തുക (ഒന്നും സെലക്ട് ചെയ്തില്ലെങ്കിൽ ആദ്യത്തേത്) · അല്ലെങ്കിൽ നമ്പർ ടൈപ്പ് ചെയ്ത് Call</div>
+    </div>
+    <div class="card hide" id="dReqCard">
+      <h3>📄 Report Review അഭ്യർത്ഥനകൾ</h3>
+      <div id="dReqs"></div>
     </div>
     <div class="card">
       <h3>Waiting line · served: <span id="served">0</span></h3>
       <div class="toks" id="dList"></div>
+      <div class="small" id="dNote"></div>
+      <div class="small">ബ്ലിങ്ക് ചെയ്യുന്നത് = അടുത്തത് · ഊതനിറം R = Report ടോക്കൺ</div>
       <div class="row" style="margin-top:12px"><button class="btn g" onclick="resetQ()">⟲ Reset queue</button></div>
     </div>
   </div>
@@ -154,11 +164,15 @@ label{font-size:13px;color:var(--mut)}
       <div class="big mybig" id="pMy">—</div>
       <div class="small" id="pAhead" style="font-size:15px"></div>
       <div id="pMsg"></div>
+      <div id="pRep" class="hide" style="margin-top:12px;text-align:center">
+        <div class="small" id="pRepMsg" style="font-size:14px;margin:0 0 8px"></div>
+        <button class="btn p" id="pRepBtn" onclick="sendReq()">📄 Report Review അഭ്യർത്ഥന അയക്കുക</button>
+      </div>
     </div>
     <div class="card">
       <h3>കാത്തിരിക്കുന്നവർ (ക്രമത്തിൽ)</h3>
       <div class="toks" id="pList"></div>
-      <div class="small">പച്ച (മിന്നുന്നത്) = അടുത്തത് · മഞ്ഞ = നിങ്ങളുടെ ടോക്കൺ</div>
+      <div class="small">പച്ച (മിന്നുന്നത്) = അടുത്തത് · മഞ്ഞ = നിങ്ങളുടെ ടോക്കൺ · R = Report ടോക്കൺ</div>
     </div>
   </div>
 </section>
@@ -200,6 +214,7 @@ const firebaseConfig = {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MYK=id=>'tokenMy:'+id;
+const TEN_MIN=10*60*1000, SIX_H=6*60*60*1000;
 const ST={consulting:['Consulting','var(--ok)'],break:['On Break – Please wait','var(--warn)'],emergency:['Emergency – Please wait','var(--bad)']};
 function fail(e){console.error(e);const b=$('banner');b.style.display='block';b.textContent='ഡാറ്റാബേസ് പിശക്: '+(e.code||e.message||e)}
 
@@ -221,19 +236,39 @@ function fill(id,vals,ph,keep){
   if(keep&&vals.includes(keep))el.value=keep; else if(vals.length===1)el.value=vals[0];
 }
 
-/* ---------- queue state (live) ---------- */
-function init(){return{queue:Array.from({length:20},(_,i)=>i+1),current:null,status:'consulting',next:21,served:0,moved:[],movedAt:0}}
+/* ---------- queue state ----------
+ queue   : waiting tokens in order (tokens are unlimited; generated as needed)
+ reports : tokens in the queue that are Report-review tokens
+ seen    : tokens the doctor has already seen (seenByDoctor = true)
+ movedLog: [{t,at}] normal tokens moved 5 back (shown for 10 min)
+ dropped : [{t,at}] Report tokens removed because patient was absent
+-------------------------------------------------------------- */
 function supply(X){while(X.queue.length<15)X.queue.push(X.next++)}
+function norm(X){
+  X.queue=X.queue||[];X.reports=X.reports||[];X.seen=X.seen||[];X.movedLog=X.movedLog||[];X.dropped=X.dropped||[];
+  X.next=X.next||(X.queue.length?Math.max(...X.queue)+1:1);
+  X.served=X.served||0;X.status=X.status||'consulting';if(X.current===undefined)X.current=null;
+  return X;
+}
+function init(){const X=norm({queue:[],next:1});supply(X);return X}
+
 const W={};
-function listen(slot,id,set){
-  if(!id){if(W[slot]){W[slot].un();W[slot]=null}return}
+function listen(slot,id,mk,set){
+  if(!id){if(W[slot]){W[slot].un();W[slot]=null;set(null)}return}
   if(W[slot]&&W[slot].id===id)return;
   if(W[slot])W[slot].un();
   set(null);
-  W[slot]={id,un:db.collection('queues').doc(id).onSnapshot(s=>{set(s.exists?s.data():null);render()},fail)};
+  W[slot]={id,un:mk().onSnapshot(s=>{set(s);render()},fail)};
 }
-let dDoc=null,S=null,tvDoc=null,T=null,pDoc=null,P=null,my=null,sel=null,lastCur,alertedFor=null,undoStack=[];
-function save(){if(!dDoc||!S)return;supply(S);db.collection('queues').doc(dDoc).set(S).catch(fail)}
+let dDoc=null,S=null,REQ=[],tvDoc=null,T=null,pDoc=null,P=null,myReq=null,my=null,sel=null,lastCur,alertedFor=null,undoStack=[];
+function save(){
+  if(!dDoc||!S)return;
+  const now=Date.now();
+  S.movedLog=S.movedLog.filter(e=>now-e.at<TEN_MIN);
+  S.dropped=S.dropped.filter(e=>now-e.at<SIX_H);
+  supply(S);
+  db.collection('queues').doc(dDoc).set(S).catch(fail);
+}
 function snap(){undoStack.push(JSON.parse(JSON.stringify(S)));if(undoStack.length>20)undoStack.shift()}
 function msg(m){$('dMsg').textContent=m}
 
@@ -299,23 +334,85 @@ async function doRegister(){
   }catch(e){err(authMsg(e))}
   busy('rgBtn',false);
 }
-auth.onAuthStateChanged(u=>{dDoc=u?u.uid:null;if(!u){S=null;undoStack=[]}lastCur=undefined;render()});
+auth.onAuthStateChanged(u=>{dDoc=u?u.uid:null;if(!u){S=null;REQ=[];undoStack=[];sel=null}lastCur=undefined;render()});
 
 /* ---------- doctor actions ---------- */
+/* Call a token. Tokens before it that did not come:
+   - normal tokens  -> moved 5 positions back (info shown for 10 minutes)
+   - Report tokens  -> removed from the queue (patient must request again)
+   Unlimited tokens: calling a number beyond the queue auto-creates all tokens up to it. */
 function call(t){
-  const i=S.queue.indexOf(t);if(i<0){msg('ആ ടോക്കൺ ലിസ്റ്റിൽ ഇല്ല');return}
-  snap();
+  t=Number(t);
+  if(!Number.isInteger(t)||t<1){msg('ശരിയായ ടോക്കൺ നമ്പർ നൽകുക');return}
+  if(S.current===t){msg('ടോക്കൺ '+t+' ഇപ്പോൾ അകത്താണ്');return}
+  let i=S.queue.indexOf(t);
+  if(i<0){
+    if(S.seen.includes(t)){msg('ടോക്കൺ '+t+' നേരത്തെ ഡോക്ടറെ കണ്ടതാണ് (വീണ്ടും കാണാൻ Report Request വേണം)');return}
+    if(t<S.next){msg('ടോക്കൺ '+t+' ലിസ്റ്റിൽ ഇല്ല');return}
+    snap();
+    while(S.next<=t)S.queue.push(S.next++);
+    i=S.queue.indexOf(t);
+  }else snap();
+  while(S.queue.length-i-1<5)S.queue.push(S.next++);
+  const now=Date.now();
   const before=S.queue.slice(0,i),rest=S.queue.slice(i+1);
-  before.forEach((x,k)=>rest.splice(Math.min(5+k,rest.length),0,x));
-  S.queue=rest;S.current=t;S.served++;S.moved=before;S.movedAt=Date.now();
-  msg(before.length?('വിളിച്ചു '+t+' · '+before.length+' പേർ 5 സ്ഥാനം പിന്നിലേക്ക്'):('വിളിച്ചു '+t));
-  sel=null;save();render();
+  const dropR=before.filter(x=>S.reports.includes(x)),movedN=before.filter(x=>!S.reports.includes(x));
+  movedN.forEach((x,k)=>rest.splice(Math.min(5+k,rest.length),0,x));
+  S.queue=rest;
+  S.reports=S.reports.filter(x=>x!==t&&!dropR.includes(x));
+  S.current=t;S.served++;
+  if(!S.seen.includes(t))S.seen.push(t);
+  S.movedLog=S.movedLog.filter(e=>now-e.at<TEN_MIN&&e.t!==t&&!movedN.includes(e.t)).concat(movedN.map(x=>({t:x,at:now})));
+  S.dropped=S.dropped.filter(e=>now-e.at<SIX_H&&e.t!==t&&!dropR.includes(e.t)).concat(dropR.map(x=>({t:x,at:now})));
+  let m='വിളിച്ചു '+t;
+  if(movedN.length)m+=' · '+movedN.length+' പേർ 5 സ്ഥാനം പിന്നിലേക്ക്';
+  if(dropR.length)m+=' · Report ടോക്കൺ '+dropR.join(', ')+' ഒഴിവാക്കി';
+  msg(m);sel=null;$('num').value='';save();render();
 }
-function nextTok(){call(S.queue[0])}
+function nextTok(){const t=(sel!=null&&(S.queue.includes(sel)))?sel:S.queue[0];call(t)}
 function callNum(){const v=Number($('num').value);if(v)call(v);$('num').value=''}
 function undo(){if(!undoStack.length){msg('Undo ചെയ്യാൻ ഒന്നുമില്ല');return}S=undoStack.pop();msg('തിരുത്തി');save();render()}
 function setSt(s){snap();S.status=s;save();render()}
-function resetQ(){if(!confirm('ക്യൂ പൂർണമായി റീസെറ്റ് ചെയ്യട്ടെ?'))return;snap();S=init();save();render()}
+function resetQ(){
+  if(!confirm('ക്യൂ പൂർണമായി റീസെറ്റ് ചെയ്യട്ടെ? (ടോക്കൺ 1 മുതൽ വീണ്ടും തുടങ്ങും)'))return;
+  snap();REQ.forEach(r=>db.collection('reportRequests').doc(r.id).delete().catch(fail));
+  S=init();sel=null;save();render();
+}
+
+/* ---------- Report review ---------- */
+/* Insert a Report token near the front (after 1-2 tokens), never touching another Report token ("one gap" rule). */
+function insertReport(X,t){
+  supply(X);
+  const q=X.queue,isR=x=>X.reports.includes(x);
+  let p=1;
+  while(p<q.length){
+    const L=q[p-1],R=q[p];
+    if(!isR(L)&&!isR(R))break;
+    p++;
+  }
+  q.splice(Math.min(p,q.length),0,t);
+  X.reports.push(t);
+}
+function delReq(id){db.collection('reportRequests').doc(id).delete().catch(fail)}
+function acceptReq(id){
+  const r=REQ.find(x=>x.id===id);if(!r)return;
+  const t=r.token;
+  if(!S.seen.includes(t)){msg('ടോക്കൺ '+t+' ഇതുവരെ ഡോക്ടറെ കണ്ടിട്ടില്ല – അഭ്യർത്ഥന നിരസിച്ചു');delReq(id);return}
+  if(S.queue.includes(t)||S.current===t){msg('ടോക്കൺ '+t+' ഇതിനകം ക്യൂവിലുണ്ട്');delReq(id);return}
+  snap();
+  insertReport(S,t);
+  S.dropped=S.dropped.filter(e=>e.t!==t);
+  msg('Report ടോക്കൺ '+t+' ക്യൂവിൽ ചേർത്തു');
+  save();delReq(id);render();
+}
+async function sendReq(){
+  const Q=P||init();
+  if(!Q.seen.includes(my)){alert('ഡോക്ടറെ കണ്ടതിന് ശേഷം മാത്രമേ Report Review അഭ്യർത്ഥിക്കാൻ കഴിയൂ');return}
+  busy('pRepBtn',true);
+  try{await db.collection('reportRequests').doc(pDoc+'_'+my).set({doctorId:pDoc,token:my,at:Date.now()})}
+  catch(e){if(e.code!=='permission-denied')fail(e)}
+  busy('pRepBtn',false);
+}
 
 /* ---------- share link / QR ---------- */
 const BASE=location.href.split('#')[0];
@@ -350,7 +447,7 @@ function locRefresh(){
   const ds=REG.doctors.filter(d=>d.hospitalId===$('pH').value);
   $('pDocs').innerHTML=$('pH').value?(ds.length?'<h3 style="margin-top:12px">ഡോക്ടറെ തിരഞ്ഞെടുക്കൂ</h3>'+ds.map(d=>'<button class="docbtn" onclick="pickDoc(\''+esc(d.id)+'\')">👨‍⚕️ '+esc(d.name)+(d.spec?' <span style="font-weight:400;color:var(--mut)">· '+esc(d.spec)+'</span>':'')+'</button>').join(''):'<div class="small">ഈ ഹോസ്പിറ്റലിൽ ഡോക്ടർമാർ ഇല്ല</div>'):'';
 }
-function pStep(n){['pStep1','pStep2','pStep3'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));lastCur=undefined;if(n===1){pDoc=null;P=null}render()}
+function pStep(n){['pStep1','pStep2','pStep3'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));lastCur=undefined;if(n===1){pDoc=null;P=null;myReq=null}render()}
 function pickDoc(id){
   const d=doc(id);if(!d)return;pDoc=id;
   $('pDocName').textContent=d.name;$('pDocName2').textContent=d.name;$('pHospName').textContent=hosp(d.hospitalId)?hLabel(hosp(d.hospitalId)):'';
@@ -358,56 +455,106 @@ function pickDoc(id){
   $('my').value=saved||'';my=null;pStep(2);
 }
 function openBoard(){
-  const v=Number($('my').value);if(!v){$('my').focus();return}
+  const v=Number($('my').value);if(!Number.isInteger(v)||v<1){$('my').focus();return}
   my=v;alertedFor=null;try{localStorage.setItem(MYK(pDoc),v)}catch(e){}pStep(3);
 }
 function beep(){try{window._ac=window._ac||new (window.AudioContext||window.webkitAudioContext)();const a=window._ac,o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.35)}catch(e){}}
 function paint(k,X){const s=ST[X.status]||ST.consulting;$(k+'Dot').style.background=s[1];$(k+'St').textContent=s[0]}
+function tokEl(n,X,cls){
+  const e=document.createElement('div');
+  e.className='t'+(cls?' '+cls:'')+(X.reports.includes(n)?' rp':'');
+  e.textContent=n;
+  if(X.reports.includes(n)){const s=document.createElement('small');s.textContent='R';e.appendChild(s)}
+  return e;
+}
 
 /* ---------- render ---------- */
 function render(){
-  listen('d',dDoc,x=>{S=x||init()});
-  listen('t',tvDoc,x=>{T=x});
-  listen('p',pDoc,x=>{P=x});
+  listen('d',dDoc,()=>db.collection('queues').doc(dDoc),s=>{S=s?(s.exists?norm(s.data()):init()):null});
+  listen('r',dDoc,()=>db.collection('reportRequests').where('doctorId','==',dDoc),s=>{REQ=s?s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at):[]});
+  listen('t',tvDoc,()=>db.collection('queues').doc(tvDoc),s=>{T=s&&s.exists?norm(s.data()):null});
+  listen('p',pDoc,()=>db.collection('queues').doc(pDoc),s=>{P=s&&s.exists?norm(s.data()):null});
+  const rk=(pDoc&&my)?pDoc+'_'+my:null;
+  listen('q',rk,()=>db.collection('reportRequests').doc(rk),s=>{myReq=s&&s.exists?s.data():null});
+  const now=Date.now();
+
+  /* doctor */
   const loggedIn=!!(dDoc&&S&&doc(dDoc));
   $('dAuth').classList.toggle('hide',loggedIn);$('dPanel').classList.toggle('hide',!loggedIn);
   if(loggedIn){
     const d=doc(dDoc);$('dWho').textContent=d.name+' · '+(hosp(d.hospitalId)?.name||'');$('lnk').textContent=linkFor(dDoc);
     paint('d',S);$('dCur').textContent=S.current??'—';$('served').textContent=S.served;
     const dl=$('dList');dl.innerHTML='';
-    S.queue.forEach(n=>{const e=document.createElement('div');e.className='t'+(sel===n?' sel':'');e.textContent=n;e.onclick=()=>{sel=n;$('num').value=n;render()};dl.appendChild(e)});
+    S.queue.forEach((n,i)=>{
+      const e=tokEl(n,S,(i===0?'nx ':'')+(sel===n?'sel':''));
+      e.onclick=()=>{if(sel===n){sel=null;$('num').value=''}else{sel=n;$('num').value=n}render()};
+      dl.appendChild(e);
+    });
+    const mv=S.movedLog.filter(e=>now-e.at<TEN_MIN).map(e=>e.t),dr=S.dropped.filter(e=>now-e.at<TEN_MIN).map(e=>e.t);
+    $('dNote').textContent=(mv.length?'5 സ്ഥാനം പിന്നിലേക്ക് മാറ്റിയവർ (10 മിനിറ്റ്): '+mv.join(', '):'')+(dr.length?(mv.length?' · ':'')+'Report-ന് വരാത്തതിനാൽ ഒഴിവാക്കിയവർ: '+dr.join(', '):'');
+    const rq=$('dReqs');rq.innerHTML='';
+    REQ.forEach(r=>{
+      const row=document.createElement('div');row.className='req';
+      const lb=document.createElement('div');lb.textContent='ടോക്കൺ '+r.token+(S.seen.includes(r.token)?'':' (ഡോക്ടറെ കണ്ടിട്ടില്ല)');
+      const acc=document.createElement('button');acc.className='btn p';acc.style.padding='8px 14px';acc.textContent='Accept';acc.onclick=()=>acceptReq(r.id);
+      const x=document.createElement('button');x.className='btn g';x.style.padding='8px 12px';x.textContent='✕';x.onclick=()=>delReq(r.id);
+      const bt=document.createElement('div');bt.className='row';bt.append(acc,x);
+      row.append(lb,bt);rq.appendChild(row);
+    });
+    $('dReqCard').classList.toggle('hide',!REQ.length);
   }
-  // TV
+
+  /* TV – next 12 only */
   const TT=T||init();supply(TT);
   paint('t',TT);$('tCur').textContent=TT.current??'—';
   const tn=$('tNext');tn.innerHTML='';
-  TT.queue.slice(0,6).forEach((n,i)=>{const e=document.createElement('div');e.className='t'+(i===0?' nx':'');e.textContent=n;tn.appendChild(e)});
-  // patient board
+  TT.queue.slice(0,12).forEach((n,i)=>tn.appendChild(tokEl(n,TT,i===0?'nx':'')));
+
+  /* patient board */
   const board=!$('pStep3').classList.contains('hide');
   const Q=P||init();supply(Q);
+  let pos=-1;
   if(pDoc&&board){
     paint('p',Q);
     $('pCur').textContent=Q.current??'—';$('pNext').textContent=Q.queue[0]??'—';$('pMy').textContent=my;
-    const pos=Q.queue.indexOf(my),m=$('pMsg'),a=$('pAhead');
-    const wasMoved=(Q.moved||[]).includes(my)&&Date.now()-Q.movedAt<10*60*1000;
-    if(Q.current===my){m.className='msg go';m.textContent='✅ നിങ്ങളുടെ ഊഴം! അകത്തേക്ക് പോകൂ';a.textContent=''}
-    else if(pos<0){m.className='';m.textContent='';a.textContent='ഈ ടോക്കൺ ലിസ്റ്റിൽ ഇല്ല / കഴിഞ്ഞു'}
-    else{
-      a.textContent=pos===0?'നിങ്ങളാണ് അടുത്തത്!':'നിങ്ങൾക്ക് മുമ്പ് '+pos+' ടോക്കൺ കൂടി';
+    $('pNext').className='t nx'+(Q.reports.includes(Q.queue[0])?' rp':'');
+    const m=$('pMsg'),a=$('pAhead');
+    const seenMe=Q.seen.includes(my),isCur=Q.current===my,isRep=Q.reports.includes(my);
+    pos=Q.queue.indexOf(my);
+    if(pos<0&&!seenMe&&!isCur&&my>=Q.next)pos=Q.queue.length+(my-Q.next);   /* token not yet generated */
+    const wasMoved=Q.movedLog.some(e=>e.t===my&&now-e.at<TEN_MIN),wasDropped=Q.dropped.some(e=>e.t===my);
+    m.className='';m.textContent='';
+    if(isCur){m.className='msg go';m.textContent='✅ നിങ്ങളുടെ ഊഴം! അകത്തേക്ക് പോകൂ';a.textContent=''}
+    else if(pos>=0){
+      a.textContent=(isRep?'📄 Report Review · ':'')+(pos===0?'നിങ്ങളാണ് അടുത്തത്!':'നിങ്ങൾക്ക് മുമ്പ് '+pos+' ടോക്കൺ കൂടി');
       if(wasMoved){m.className='msg back';m.textContent='നിങ്ങൾ വരാത്തതിനാൽ ടോക്കൺ 5 സ്ഥാനം പിന്നിലേക്ക് മാറ്റി'}
       else if(pos<=3){m.className='msg soon';m.textContent='⏰ അടുത്തെത്തി, ക്ലിനിക്കിലേക്ക് പുറപ്പെടാം'}
-      else{m.className='';m.textContent=''}
+    }
+    else if(seenMe)a.textContent='നിങ്ങൾ ഡോക്ടറെ കണ്ടു';
+    else a.textContent='ഈ ടോക്കൺ ലിസ്റ്റിൽ ഇല്ല / കഴിഞ്ഞു';
+    if(wasDropped&&!isCur&&!isRep&&pos<0){m.className='msg rep';m.textContent='Report Review-ന് നിങ്ങൾ എത്താത്തതിനാൽ ക്യൂവിൽ നിന്ന് ഒഴിവാക്കി. വീണ്ടും റിപ്പോർട്ട് റിക്വസ്റ്റ് അയക്കുക.'}
+    /* report request area */
+    const rep=$('pRep'),rm=$('pRepMsg'),rb=$('pRepBtn');
+    rep.classList.toggle('hide',isCur);
+    if(!isCur){
+      if(!seenMe){rm.textContent='Report Review അഭ്യർത്ഥിക്കാൻ ആദ്യം ഡോക്ടറെ കാണണം';rb.classList.add('hide')}
+      else if(isRep){rm.textContent='നിങ്ങളുടെ Report Review ടോക്കൺ ക്യൂവിൽ ഉണ്ട്';rb.classList.add('hide')}
+      else if(myReq){rm.textContent='അഭ്യർത്ഥന അയച്ചു, ഡോക്ടറുടെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു…';rb.classList.add('hide')}
+      else{rm.textContent='റിപ്പോർട്ട് കാണിക്കാൻ ഡോക്ടറോട് അഭ്യർത്ഥിക്കാം';rb.classList.remove('hide')}
+    }
+    if(pos>=0&&!isCur){
       const key=my+':'+pDoc;
       if(pos<=3&&alertedFor!==key){alertedFor=key;beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
     }
     const pl=$('pList');pl.innerHTML='';
-    Q.queue.forEach((n,i)=>{const e=document.createElement('div');e.className='t'+(i===0?' nx':'')+(n===my?' me':'');e.textContent=n;pl.appendChild(e)});
+    Q.queue.forEach((n,i)=>pl.appendChild(tokEl(n,Q,(i===0?'nx ':'')+(n===my?'me':''))));
   }
   const act=document.querySelector('.view.on').id;
   const c=act==='patient'?(pDoc&&board?Q.current:undefined):act==='tv'?TT.current:(loggedIn?S.current:undefined);
   if(lastCur!==undefined&&c!==lastCur&&c!=null)beep();
   lastCur=c;
 }
+setInterval(()=>{if(pDoc||dDoc||document.querySelector('.view.on').id==='tv')render()},5000);
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
